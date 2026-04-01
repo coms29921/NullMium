@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NullMium OS // Nothing Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;300;600&display=swap');
+
+        :root {
+            --bg: #000000;
+            --accent: #ffffff;
+            --dim: #252525;
+            --glow: #3e74ff;
+            --glow-strength: 20px;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg);
+            color: var(--accent);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 1000; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .splash-logo {
+            width: 80px; height: 80px;
+            border: 2px solid #fff; border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+
+        /* --- MAIN VIEWPORT --- */
+        #viewport {
+            width: 100%; height: 100%; margin: 0 auto;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column;
+            justify-content: space-between; padding: 40px; box-sizing: border-box;
+            background-image: radial-gradient(var(--dim) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .ratio-16-9 { aspect-ratio: 16 / 9; height: auto !important; border: 1px solid var(--dim); }
+        .ratio-4-3 { aspect-ratio: 4 / 3; height: 100% !important; width: auto !important; border: 1px solid var(--dim); }
+
+        .top-nav { display: flex; justify-content: space-between; letter-spacing: 5px; font-size: 11px; text-transform: uppercase; }
+
+        .logo-wrapper { width: 150px; height: 150px; cursor: pointer; filter: drop-shadow(0 0 var(--glow-strength) var(--glow)); transition: 0.3s; }
+        .logo-wrapper:active { transform: scale(0.95); }
+
+        .search-block { width: 100%; max-width: 500px; margin: 0 auto; text-align: center; }
+        #null-input {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--dim);
+            color: white; font-size: 24px; font-weight: 100; padding: 15px 0; outline: none;
+            text-align: center; letter-spacing: 2px; transition: 0.3s;
+        }
+        #null-input:focus { border-bottom-color: var(--accent); letter-spacing: 4px; }
+
+        .widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; width: 100%; max-width: 400px; margin: 0 auto 30px; }
+        .widget { background: rgba(255,255,255,0.03); border: 1px solid var(--dim); border-radius: 12px; padding: 12px; text-align: left; }
+        .widget span { font-size: 8px; color: #666; display: block; margin-bottom: 4px; }
+
+        #settings {
+            position: fixed; right: -320px; top: 0; width: 280px; height: 100%;
+            background: rgba(5,5,5,0.98); border-left: 1px solid var(--dim);
+            padding: 30px; transition: 0.4s; z-index: 500; backdrop-filter: blur(15px);
+        }
+        #settings.open { right: 0; }
+        .set-group { margin-bottom: 25px; }
+        .set-label { font-size: 10px; color: #555; text-transform: uppercase; margin-bottom: 8px; display: block; }
+        .ratio-btn { background: var(--dim); border: none; color: white; padding: 10px; font-size: 10px; flex: 1; cursor: pointer; }
+        .ratio-btn.active { background: #fff; color: #000; }
+
+        .footer { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.4; letter-spacing: 2px; }
+        
+        /* Добавим стиль для статуса */
+        #system-status { transition: all 0.5s ease; }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="splash-logo"></div>
+        <p style="letter-spacing: 5px; margin-top: 20px; font-size: 10px;">NULLMIUM LOADING...</p>
+    </div>
+
+    <div id="settings">
+        <h3 style="font-weight: 100; letter-spacing: 3px;">SYSTEM.CONFIG</h3>
+        <div class="set-group">
+            <span class="set-label">Aspect Ratio</span>
+            <div style="display:flex; gap:5px;">
+                <button class="ratio-btn" id="r-full" onclick="setRatio('full')">FULL</button>
+                <button class="ratio-btn" id="r-169" onclick="setRatio('16-9')">16:9</button>
+                <button class="ratio-btn" id="r-43" onclick="setRatio('4:3')">4:3</button>
+            </div>
+        </div>
+        <div class="set-group">
+            <span class="set-label">Glow Intensity</span>
+            <input type="range" style="width:100%; accent-color:white;" min="0" max="80" value="20" oninput="updateGlow(this.value)">
+        </div>
+        <button onclick="toggleSettings()" style="width:100%; padding:10px; background:white; border:none; margin-top:20px;">BACK</button>
+    </div>
+
+    <div id="viewport">
+        <header class="top-nav">
+            <div>NullMium // OS.15</div>
+            <div id="clock">00:00:00</div>
+        </header>
+
+        <main style="display:flex; flex-direction:column; align-items:center;">
+            <div class="logo-wrapper" onclick="toggleSettings()">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="0.2" opacity="0.5"/>
+                    <circle cx="50" cy="50" r="32" fill="var(--glow)" />
+                    <circle cx="50" cy="50" r="24" fill="none" stroke="white" stroke-width="2.5" />
+                    <circle cx="50" cy="50" r="10" fill="white" opacity="0.1" />
+                </svg>
+            </div>
+
+            <div class="widgets">
+                <div class="widget"><span>BATTERY</span><div id="batt">--%</div></div>
+                <div class="widget"><span>NETWORK</span><div id="net">ONLINE</div></div>
+            </div>
+
+            <div class="search-block">
+                <input type="text" id="null-input" placeholder="SEARCH OR COMMAND" autocomplete="off" spellcheck="false">
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div>CORE_V2</div>
+            <div style="cursor:pointer;" onclick="toggleSettings()">[ SETTINGS ]</div>
+            <div id="system-status">INITIALIZING...</div>
+        </footer>
+    </div>
+
+    <script>
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('splash').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splash').style.display = 'none';
+                    // Запускаем статус готовности после исчезновения сплэша
+                    showSystemReady();
+                }, 800);
+            }, 2000);
+            
+            loadSettings();
+            updateBattery();
+        };
+
+        function showSystemReady() {
+            const status = document.getElementById('system-status');
+            const platform = navigator.userAgent.includes("Android") ? "ANDROID_CORE" : "WEB_CORE";
+            
+            setTimeout(() => {
+                status.innerText = platform + " // SYSTEM READY";
+                status.style.opacity = "1";
+                status.style.color = "var(--glow)";
+            }, 1000);
+        }
+
+        function toggleSettings() { document.getElementById('settings').classList.toggle('open'); }
+
+        function setRatio(ratio) {
+            const vp = document.getElementById('viewport');
+            vp.classList.remove('ratio-16-9', 'ratio-4-3');
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+            
+            if(ratio === '16-9') { vp.classList.add('ratio-16-9'); document.getElementById('r-169').classList.add('active'); }
+            else if(ratio === '4:3') { vp.classList.add('ratio-4-3'); document.getElementById('r-43').classList.add('active'); }
+            else { document.getElementById('r-full').classList.add('active'); }
+            
+            localStorage.setItem('null_ratio', ratio);
+        }
+
+        function updateGlow(v) {
+            document.documentElement.style.setProperty('--glow-strength', v + 'px');
+            localStorage.setItem('null_glow', v);
+        }
+
+        function executeSearch(q) {
+            if(!q.trim()) return;
+            let url = q.includes('.') && !q.includes(' ') ? (q.startsWith('http') ? q : 'https://'+q) : 'https://google.com/search?q='+encodeURIComponent(q);
+            window.location.href = url;
+        }
+
+        document.getElementById('null-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') executeSearch(e.target.value); });
+
+        function updateBattery() {
+            if (navigator.getBattery) {
+                navigator.getBattery().then(b => {
+                    const upd = () => document.getElementById('batt').innerText = Math.round(b.level * 100) + "%";
+                    upd(); b.onlevelchange = upd;
+                });
+            }
+        }
+
+        function loadSettings() {
+            const r = localStorage.getItem('null_ratio') || 'full';
+            const g = localStorage.getItem('null_glow') || 20;
+            setRatio(r);
+            updateGlow(g);
+        }
+
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+    </script>
+</body>
+</html>
